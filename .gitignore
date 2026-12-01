@@ -1,0 +1,7 @@
+.ansible/
+
+*.retry
+
+.vault_pass
+
+*.pem

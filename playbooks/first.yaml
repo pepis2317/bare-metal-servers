@@ -1,0 +1,18 @@
+---
+- name: Basic setup for old laptops
+  hosts: old_laptops
+  become: true
+
+  tasks:
+    - name: Install useful packages
+      ansible.builtin.apt:
+        name: [htop, git, curl, vim]
+        state: present
+        update_cache: true
+
+    - name: Make sure ssh is running and enabled
+      ansible.builtin.service:
+        name: ssh
+        state: started
+        enabled: true
+

@@ -1,0 +1,119 @@
+- name: Update apt cache and upgrade all packages
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    upgrade: dist
+    autoremove: true
+
+- name: Install basics
+  ansible.builtin.apt:
+    name:
+      - htop
+      - git
+      - vim
+      - curl
+      - ca-certificates
+      - open-iscsi
+      - nfs-common
+    state: present
+
+# kubelet ( the kubernetes agent on each node) refuses to 
+# start if swap is enabled
+- name: Disable swap immediately
+  ansible.builtin.command: swapoff -a
+  when: ansible_swaptotal_mb > 0
+
+- name: Remove swap entries from fstab
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([^#].*\sswap\s.*)$'
+    replace: '# \1'
+
+# Configure Linux networking and storage plumbing for containers
+- name: Load kernel modules now
+  community.general.modprobe:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - overlay
+    - br_netfilter
+
+- name: load kernel modules on boot
+  ansible.builtin.copy:
+    dest: /etc/modules-load.d/k3s.conf
+    content: |
+      overlay
+      br_netfilter
+    mode: "0644"
+
+- name: Set sysctl values for Kubernetes networking
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-k3s.conf
+    state: present
+    reload: true
+  loop:
+    - net.ipv4.ip_forward
+    - net.bridge.bridge-nf-call-iptables
+    - net.bridge.bridge-nf-call-ip6tables
+
+# allow ssh from LAN so i can connect from home network
+- name: Allow SSH from LAN
+  community.general.ufw:
+    rule: allow
+    port: "22"
+    proto: tcp
+    src: "{{ lan_cidr }}"
+
+# allow k3s api from lan so kubectl on my workstation can talk to the cluster
+- name: Allow K3s API from LAN (servers only)
+  community.general.ufw:
+    rule: allow
+    port: "6443"
+    proto: tcp
+    src: "{{ lan_cidr }}"
+  when: inventory_hostname in groups['k3s_server']
+
+# allow ssh from tailscale
+- name: Allow all traffic from Tailscale interface
+  community.general.ufw:
+    rule: allow
+    interface: tailscale0
+    direction: in
+
+# allow 80/443 so web traffic an reach Traefik (k3s reverse proxy)
+- name: Allow HTTP/HTTPS
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: ["80", "443"]
+  when: inventory_hostname in groups['k3s_server']
+
+# this allows k3s internal traffic to not get blocked by the firewall
+# this is just k3s talking to itself
+- name: Allow pod and service CIDRs
+  community.general.ufw:
+    rule: allow
+    src: "{{ item }}"
+  loop: ["10.42.0.0/16", "10.43.0.0/16"]
+
+# the 'bouncer' with 'block everything else' as the policy
+- name: Enable UFW with default deny incoming
+  community.general.ufw:
+    state: enabled
+    default: deny
+    direction: incoming
+
+- name: Check if reboot is required
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: reboot_required
+
+- name: Reboot if required
+  ansible.builtin.reboot:
+    reboot_timeout: 600
+  throttle: 1
+  when: reboot_required.stat.exists
+#TODO: security basics, time sync, hostname and networking, laptop specific

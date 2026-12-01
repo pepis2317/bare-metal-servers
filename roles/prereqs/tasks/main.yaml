@@ -139,6 +139,56 @@
     mode: "0440"
     validate: /usr/sbin/visudo -cf %s
 
+- name: Install chrony
+  ansible.builtin.apt:
+    name: chrony
+    state: present
+
+- name: Ensure chrony is enabled and running
+  ansible.builtin.service:
+    name: chrony
+    state: started
+    enabled: true
+
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ inventory_hostname }}"
+
+# TODO: revisit when i add worker nodes
+# - name: Add cluster nodes to /etc/hosts
+#   ansible.builtin.lineinfile:
+#     path: /etc/hosts
+#     regexp: '\s{{ item }}$'
+#     line: "{{ hostvars[item].ansible_host }} {{ item }}"
+#   loop: "{{ groups['k3s_server'] + groups['k3s_agent'] }}"
+
+- name: Ensure logind drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/logind.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Ignore lid close and power key sleep actions
+  ansible.builtin.copy:
+    dest: /etc/systemd/logind.conf.d/10-laptop-server.conf
+    content: |
+      [Login]
+      HandleLidSwitch=ignore
+      HandleLidSwitchExternalPower=ignore
+      HandleLidSwitchDocked=ignore
+    mode: "0644"
+  notify: Restart logind
+
+- name: Mask sleep targets
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    masked: true
+  loop:
+    - sleep.target
+    - suspend.target
+    - hibernate.target
+    - hybrid-sleep.target
+
 - name: Check if reboot is required
   ansible.builtin.stat:
     path: /var/run/reboot-required

@@ -59,21 +59,21 @@
     - net.bridge.bridge-nf-call-ip6tables
 
 # allow ssh from LAN so i can connect from home network
-- name: Allow SSH from LAN
-  community.general.ufw:
-    rule: allow
-    port: "22"
-    proto: tcp
-    src: "{{ lan_cidr }}"
+# - name: Allow SSH from LAN
+#   community.general.ufw:
+#     rule: allow
+#     port: "22"
+#     proto: tcp
+#     src: "{{ lan_cidr }}"
 
 # allow k3s api from lan so kubectl on my workstation can talk to the cluster
-- name: Allow K3s API from LAN (servers only)
-  community.general.ufw:
-    rule: allow
-    port: "6443"
-    proto: tcp
-    src: "{{ lan_cidr }}"
-  when: inventory_hostname in groups['k3s_server']
+# - name: Allow K3s API from LAN (servers only)
+#   community.general.ufw:
+#     rule: allow
+#     port: "6443"
+#     proto: tcp
+#     src: "{{ lan_cidr }}"
+#   when: inventory_hostname in groups['k3s_server']
 
 # allow ssh from tailscale
 - name: Allow all traffic from Tailscale interface
@@ -81,6 +81,18 @@
     rule: allow
     interface: tailscale0
     direction: in
+    port: "22"
+    proto: tcp
+
+# allow k3s apis to talk to eachother from tailscale
+- name: Allow K3s API from Tailscale interface
+  community.general.ufw:
+    rule: allow
+    interface: tailscale0
+    direction: in
+    port: "6443"
+    proto: tcp
+  when: inventory_hostname in groups['k3s_server']
 
 # allow 80/443 so web traffic an reach Traefik (k3s reverse proxy)
 - name: Allow HTTP/HTTPS
@@ -106,6 +118,27 @@
     default: deny
     direction: incoming
 
+- name: Create admin user
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    groups: sudo
+    append: true
+    shell: /bin/bash
+    create_home: true
+
+- name: Add SSH public key for admin user
+  ansible.posix.authorized_key:
+    user: "{{ admin_user }}"
+    key: "{{ lookup('ansible.builtin.file', admin_ssh_pubkey_path) }}"
+    state: present
+
+- name: Allow admin user passwordless sudo
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ admin_user }}"
+    content: "{{ admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+
 - name: Check if reboot is required
   ansible.builtin.stat:
     path: /var/run/reboot-required
@@ -116,4 +149,3 @@
     reboot_timeout: 600
   throttle: 1
   when: reboot_required.stat.exists
-#TODO: security basics, time sync, hostname and networking, laptop specific

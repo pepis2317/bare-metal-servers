@@ -5,3 +5,5 @@
 .vault_pass
 
 *.pem
+
+fetched/

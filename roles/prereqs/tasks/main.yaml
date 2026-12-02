@@ -189,6 +189,40 @@
     - hibernate.target
     - hybrid-sleep.target
 
+- name: Check that the battery supports a charge threshold
+  ansible.builtin.stat:
+    path: "/sys/class/power_supply/{{ battery }}/charge_control_end_threshold"
+  register: thresh
+
+- name: Fail if the threshold isn't supported
+  ansible.builtin.fail:
+    msg: "{{ battery }} has no charge_control_end_threshold. Check `ls /sys/class/power_supply/` or use a vendor-specific method."
+  when: not thresh.stat.exists
+
+- name: Install systemd unit to set the charge limit at boot
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/battery-charge-limit.service
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Set battery charge limit to {{ charge_limit }}%
+      After=multi-user.target
+
+      [Service]
+      Type=oneshot
+      ExecStart=/bin/sh -c 'echo {{ charge_limit }} > /sys/class/power_supply/{{ battery }}/charge_control_end_threshold'
+      RemainAfterExit=yes
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Enable and start the service
+  ansible.builtin.systemd:
+    name: battery-charge-limit.service
+    daemon_reload: true
+    enabled: true
+    state: restarted
+
 - name: Check if reboot is required
   ansible.builtin.stat:
     path: /var/run/reboot-required

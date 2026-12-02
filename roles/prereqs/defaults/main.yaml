@@ -1,1 +1,3 @@
 lan_cidr: "192.168.100.34/24"
+battery: BAT0
+charge_limit: 80

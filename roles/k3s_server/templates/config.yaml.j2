@@ -1,0 +1,18 @@
+# Managed by Ansible (k3s_server role)
+# This is k3s's settings file, managed by me, holds no secrets
+{% if k3s_server_tls_san | length > 0 %}
+tls-san:
+{% for san in k3s_server_tls_san %}
+  - "{{ san }}"
+{% endfor %}
+{% endif %}
+write-kubeconfig-mode: "{{ k3s_server_kubeconfig_mode }}"
+{% if k3s_server_node_ip %}
+node-ip: "{{ k3s_server_node_ip }}"
+{% endif %}
+{% if k3s_server_disable | length > 0 %}
+disable:
+{% for item in k3s_server_disable %}
+  - "{{ item }}"
+{% endfor %}
+{% endif %}

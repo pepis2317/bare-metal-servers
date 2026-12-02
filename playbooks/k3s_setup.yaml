@@ -6,11 +6,11 @@
   roles:
     - prereqs
 
-# - name: Set up control plane
-#   hosts: k3s_server
-#   become: true
-#   roles:
-#     - k3s_server
+- name: Set up control plane
+  hosts: k3s_server
+  become: true
+  roles:
+    - k3s_server
 #
 # - name: Set up workers
 #   hosts: k3s_agent

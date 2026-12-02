@@ -1,0 +1,90 @@
+---
+- name: Ensure a K3s version is pinned
+  ansible.builtin.assert:
+    that:
+      - k3s_server_version | length > 0
+    fail_msg: "Set k3s_server_version explicitly (don't rely on 'latest')."
+
+- name: Create K3s config directory
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+# Config goes in BEFORE install so K3s reads it on first start.
+- name: Write K3s config
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+  become: true
+  notify: Restart k3s
+
+- name: Download K3s install script
+  ansible.builtin.get_url:
+    url: "{{ k3s_server_install_script_url }}"
+    dest: /usr/local/share/k3s-install.sh
+    mode: "0755"
+  become: true
+
+- name: Install K3s server
+  ansible.builtin.command:
+    cmd: /usr/local/share/k3s-install.sh
+    creates: /usr/local/bin/k3s
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_server_version }}"
+  become: true
+
+- name: Enable and start K3s
+  ansible.builtin.systemd:
+    name: k3s
+    state: started
+    enabled: true
+  become: true
+
+- name: Wait for the API port
+  ansible.builtin.wait_for:
+    port: 6443
+    timeout: 120
+
+- name: Wait for the node to be Ready
+  ansible.builtin.command: /usr/local/bin/k3s kubectl get nodes --no-headers
+  become: true
+  register: k3s_server_nodes
+  until: k3s_server_nodes.stdout is search(' Ready') and 'NotReady' not in k3s_server_nodes.stdout
+  retries: 30
+  delay: 5
+  changed_when: false
+
+- name: Read join token
+  ansible.builtin.slurp:
+    src: /var/lib/rancher/k3s/server/node-token
+  become: true
+  register: k3s_server_token_raw
+  no_log: true
+
+- name: Store join token as a fact for the k3s_agent role
+  ansible.builtin.set_fact:
+    k3s_server_node_token: "{{ k3s_server_token_raw.content | b64decode | trim }}"
+  no_log: true
+
+- name: Fetch kubeconfig to the controller
+  ansible.builtin.fetch:
+    src: /etc/rancher/k3s/k3s.yaml
+    dest: "{{ k3s_server_kubeconfig_dest }}"
+    flat: true
+  become: true
+
+- name: Point fetched kubeconfig at the real API hostname
+  ansible.builtin.replace:
+    path: "{{ k3s_server_kubeconfig_dest }}"
+    regexp: 'server: https://127\.0\.0\.1:6443'
+    replace: "server: https://{{ k3s_server_api_hostname }}:6443"
+    mode: "0600"
+  delegate_to: localhost
+  become: false

@@ -1,0 +1,16 @@
+k3s_server_version: "v1.37.2+k3s1"
+k3s_server_tls_san:
+  - gensou
+  - gensou.tail7e1646.ts.net
+  - 100.109.195.119 #TODO:: change this to lan ip when you have lan
+k3s_server_api_hostname: gensou.tail7e1646.ts.net
+
+k3s_server_node_ip: ""
+
+k3s_server_disable: []
+
+k3s_server_kubeconfig_mode: "0600"
+
+k3s_server_kubeconfig_dest: "{{ playbook_dir }}/fetched/{{ inventory_hostname }}-kubeconfig.yaml"
+
+k3s_server_install_script_url: https://get.k3s.io

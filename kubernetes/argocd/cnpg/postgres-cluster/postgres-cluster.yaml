@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres-cluster
+  namespace: postgres-db
+spec:
+  instances: 1 # Number of database instances
+  primaryUpdateMethod: switchover # Update strategy for the primary node
+  storage:
+    size: 10Gi # Storage size for persistent volumes
+    storageClass: local-path

@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: incentive-util-db
+  namespace: postgres-db
+spec:
+  name: incentive-util-db
+  owner: pepis
+  cluster:
+    name: postgres-cluster
+  databaseReclaimPolicy: retain

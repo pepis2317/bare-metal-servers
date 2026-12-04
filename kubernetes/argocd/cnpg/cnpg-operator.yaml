@@ -16,7 +16,7 @@ spec:
     targetRevision: main
     directory:
       recurse: false
-      include: 'cnpg-1.26.0.yaml'
+      include: 'cnpg-1.30.2.yaml'
   syncPolicy:
     automated:
       prune: true

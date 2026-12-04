@@ -11,7 +11,7 @@ spec:
   destinations:
     - namespace: cnpg-system
       server: https://kubernetes.default.svc
-    - namespace: databases
+    - namespace: postgres-db
       server: https://kubernetes.default.svc
   clusterResourceWhitelist:
     - group: '*'

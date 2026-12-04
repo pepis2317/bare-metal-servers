@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cnpg-databases
+  namespace: argocd
+spec:
+  project: cloudnativepg-project
+  source:
+    repoURL: https://github.com/pepis2317/bare-metal-servers.git
+    targetRevision: master
+    path: kubernetes/argocd/cnpg/postgres-cluster
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: postgres-db
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

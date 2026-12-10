@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: incentive-util-ui-project
+  namespace: argocd
+spec:
+  description: Incentive util ui
+  sourceRepos:
+    - https://github.com/pepis2317/incentive-util-ui.git
+  destinations:
+    - namespace: incentive-util-ui
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'

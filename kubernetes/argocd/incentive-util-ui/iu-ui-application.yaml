@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: incentive-util-ui
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: incentive-util-ui-project
+  source:
+    repoURL: https://github.com/pepis2317/incentive-util-ui.git
+    targetRevision: main
+    path: kubernetes/
+  destination:
+    namespace: incentive-util-ui
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+

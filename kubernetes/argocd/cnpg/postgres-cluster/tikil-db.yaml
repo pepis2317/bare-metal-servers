@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: tikil-db
+  namespace: postgres-db
+spec:
+  name: tikil-db
+  owner: pepis
+  cluster:
+    name: postgres-cluster
+  databaseReclaimPolicy: retain

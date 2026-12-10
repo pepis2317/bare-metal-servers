@@ -1,0 +1,11 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: bpp-db
+  namespace: bpp-db
+spec:
+  name: bpp-db
+  owner: pepis
+  cluster:
+    name: postgres-cluster
+  databaseReclaimPolicy: retain

@@ -2,7 +2,7 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: bpp-db
-  namespace: bpp-db
+  namespace: postgres-db
 spec:
   name: bpp-db
   owner: pepis

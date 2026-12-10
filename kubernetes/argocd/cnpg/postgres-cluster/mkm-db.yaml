@@ -2,7 +2,7 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: mkm-db
-  namespace: mkm-db
+  namespace: postgres-db
 spec:
   name: mkm-db
   owner: pepis

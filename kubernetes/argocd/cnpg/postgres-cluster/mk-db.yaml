@@ -2,7 +2,7 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
   name: mk-db
-  namespace: mk-db
+  namespace: postgres-db
 spec:
   name: mk-db
   owner: pepis

@@ -9,7 +9,7 @@ spec:
   primaryUpdateMethod: switchover
   storage:
     size: 30Gi
-    storageClass: local-path
+    storageClass: longhorn
   bootstrap:
     initdb:
       owner: pepis

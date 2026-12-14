@@ -223,6 +223,20 @@
     enabled: true
     state: restarted
 
+- name: Install open-iscsi
+  ansible.builtin.apt:
+    name: open-iscsi
+    state: present
+    update_cache: true
+  become: true
+
+- name: Enable and start iscsid
+  ansible.builtin.systemd_service:
+    name: iscsid
+    enabled: true
+    state: started
+  become: true
+
 - name: Check if reboot is required
   ansible.builtin.stat:
     path: /var/run/reboot-required

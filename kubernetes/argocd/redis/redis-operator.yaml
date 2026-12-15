@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://ot-container-kit.github.io/helm-charts/
     chart: redis-operator
-    targetRevision: 0.15.5
+    targetRevision: 0.21.0
   destination:
     server: https://kubernetes.default.svc
     namespace: redis-operator

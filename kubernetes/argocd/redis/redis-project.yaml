@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: redis-project
+  namespace: argocd
+spec:
+  description: Redis cluster and app
+  sourceRepos:
+    - https://github.com/pepis2317/bare-metal-servers.git
+    - https://ot-container-kit.github.io/helm-charts/
+  destinations:
+    - namespace: redis-operator
+      server: https://kubernetes.default.svc
+    - namespace: redis
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'

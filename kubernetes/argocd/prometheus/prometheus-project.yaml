@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: prometheus-project
+  namespace: argocd
+spec:
+  description: prometheus project
+  sourceRepos:
+    - https://prometheus-community.github.io/helm-charts
+    - https://github.com/pepis2317/bare-metal-servers.git
+  destinations:
+    - namespace: prometheus
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'

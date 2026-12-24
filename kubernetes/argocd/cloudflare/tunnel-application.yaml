@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/pepis2317/bare-metal-servers.git
     targetRevision: master
-    path: kubernetes/argocd/cloudflare
+    path: kubernetes/argocd/cloudflare/tunnel
   destination:
     server: https://kubernetes.default.svc
     namespace: cloudflare

@@ -6,7 +6,7 @@ metadata:
 spec:
   description: Cloudflare tunnel
   sourceRepos:
-    - https://github.com/pepis2317/incentive-util.git
+    - https://github.com/pepis2317/bare-metal-servers.git
   destinations:
     - namespace: cloudflare
       server: https://kubernetes.default.svc

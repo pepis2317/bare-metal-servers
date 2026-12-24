@@ -6,7 +6,7 @@ metadata:
 spec:
   project: cloudflare-tunnel-project
   source:
-    repoURL: https://github.com/pepis2317/incentive-util.git
+    repoURL: https://github.com/pepis2317/bare-metal-servers.git
     targetRevision: master
     path: kubernetes/argocd/cloudflare
   destination:

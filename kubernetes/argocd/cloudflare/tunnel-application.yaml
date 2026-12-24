@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudflare-tunnel
+  namespace: argocd
+spec:
+  project: cloudflare-tunnel-project
+  source:
+    repoURL: https://github.com/pepis2317/incentive-util.git
+    targetRevision: master
+    path: kubernetes/argocd/cloudflare
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloudflare

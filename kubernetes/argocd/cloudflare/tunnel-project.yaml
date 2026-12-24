@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: cloudflare-tunnel-project
+  namespace: argocd
+spec:
+  description: Cloudflare tunnel
+  sourceRepos:
+    - https://github.com/pepis2317/incentive-util.git
+  destinations:
+    - namespace: cloudflare
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
